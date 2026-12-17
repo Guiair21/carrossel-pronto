@@ -1,0 +1,482 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Carrossel</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;800&family=Playfair+Display:ital,wght@1,500;1,700&family=Unbounded:wght@700;800&family=Space+Grotesk:wght@400;700&family=Cormorant+Garamond:ital,wght@0,500;1,500&family=Manrope:wght@300;400;700;800&family=Inter+Tight:wght@400;800&family=Permanent+Marker&family=Kalam:wght@400;700&family=Anton&family=Archivo:wght@400;600;800&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ==========================================================================
+   COMO USAR
+   1) Estilo: troque a classe do body por um destes
+      vidro | editorial | contraste | acido | eletrico | elegante
+      canetao | manchete | duelo | adesivo
+   2) Cores: tire os comentários de --cliente e --cliente-2 logo abaixo e ponha
+      o hex do cliente. Sem isso, vale a cor padrão de cada estilo.
+      O contraste do texto se ajusta sozinho à cor escolhida.
+   3) Ícones: <span class="ic" data-ic="clock"></span> (nome do arquivo em icones/,
+      sem .svg). O exportar.mjs cola o desenho no lugar.
+   4) Imagens: salve em imagens/ (ver prompts-de-imagem.md) e use nos blocos
+      objeto, ponte, foto, duelo ou no --panorama.
+   ========================================================================== */
+:root{
+  /* --cliente:#3FC6CB; */
+  /* --cliente-2:#E07A72; */
+  --panorama:none;               /* com body "infinito". Ex.: url(imagens/panorama.png) */
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#c9c9ce;display:flex;flex-wrap:wrap;gap:24px;padding:24px;justify-content:center;font-family:var(--f-texto)}
+.lamina{flex:0 0 1080px;width:1080px;height:1350px;position:relative;overflow:hidden;padding:150px 96px 180px;display:flex;flex-direction:column;justify-content:center;background:var(--fundo);color:var(--tinta)}
+.lamina > *{position:relative;z-index:2}
+.lamina::after{content:attr(data-n);position:absolute;right:60px;bottom:120px;font:800 340px/1 var(--f-titulo);letter-spacing:-12px;opacity:.06;z-index:1}
+h1{font:var(--peso-titulo) 116px/1.04 var(--f-titulo);letter-spacing:var(--esp-titulo);text-transform:var(--caixa)}
+h2{font:var(--peso-titulo) 88px/1.08 var(--f-titulo);letter-spacing:var(--esp-titulo);text-transform:var(--caixa)}
+h1,h2,.citacao,p{text-wrap:balance}
+.cartao,.balao,.passo span,.grade div,.antes-depois div{text-wrap:pretty}
+.lamina{font-variant-numeric:lining-nums;--preench:var(--destaque)} /* destaque = cor para texto e ícone; preench = cor do cliente para botão, faixa e bloco */
+h1 em,h2 em{font-style:normal;color:var(--destaque)}
+p{font:400 46px/1.34 var(--f-texto);margin-top:44px;max-width:880px}
+.fino{font-weight:300}
+.etiqueta{font:700 28px/1 var(--f-texto);letter-spacing:5px;text-transform:uppercase;color:var(--destaque);margin-bottom:40px}
+.topo{position:absolute;top:80px;left:96px;right:96px;display:flex;justify-content:space-between;align-items:center;font:600 28px var(--f-texto);z-index:3}
+.topo span:last-child{white-space:nowrap}
+.rodape{position:absolute;left:96px;right:96px;bottom:84px;display:flex;justify-content:space-between;align-items:center;font:600 28px var(--f-texto);z-index:3}
+.pilula{display:inline-flex;align-items:center;gap:14px;border-radius:60px;padding:10px 26px 10px 10px;background:var(--cartao);color:var(--tinta-cartao)}
+.pilula i{width:50px;height:50px;border-radius:50%;background:var(--destaque-cartao) center/cover}
+/* ícone (svg do Lucide colado dentro) */
+.ic{display:inline-flex;width:72px;height:72px;color:var(--destaque-cartao)}
+.ic svg{width:100%;height:100%;stroke-width:1.8}
+/* blocos */
+.cartao{margin-top:52px;border-radius:var(--raio);padding:44px 48px;font:400 42px/1.36 var(--f-texto);max-width:888px;background:var(--cartao);color:var(--tinta-cartao);border:var(--borda);box-shadow:var(--sombra)}
+.cartao small{display:block;font:700 28px var(--f-texto);letter-spacing:3px;text-transform:uppercase;margin-bottom:16px;color:var(--destaque-cartao)}
+.balao{align-self:flex-start;max-width:86%;border-radius:34px 34px 34px 8px;padding:32px 40px;font:400 40px/1.3 var(--f-texto);margin-top:32px;background:var(--cartao);color:var(--tinta-cartao);border:var(--borda);box-shadow:var(--sombra)}
+h2 + .balao{margin-top:56px}
+.balao.dele{align-self:flex-end;border-radius:34px 34px 8px 34px;background:var(--preench);color:var(--tinta-destaque);border:0}
+.balao small{display:block;font:700 28px var(--f-texto);letter-spacing:2px;text-transform:uppercase;margin-bottom:10px}
+.passo{display:flex;gap:40px;align-items:flex-start;margin-top:56px}
+.passo b{flex:0 0 116px;height:116px;border-radius:var(--raio);display:flex;align-items:center;justify-content:center;font:800 60px var(--f-titulo);background:var(--preench);color:var(--tinta-destaque)}
+.passo span{font:400 40px/1.3 var(--f-texto)}
+.passo strong{display:block;font:800 52px/1.1 var(--f-titulo);margin-bottom:12px}
+.grade{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:56px}
+.grade div{border-radius:var(--raio);padding:36px;background:var(--cartao);color:var(--tinta-cartao);border:var(--borda);font:400 34px/1.3 var(--f-texto)}
+.grade div strong{display:block;font:800 40px/1.15 var(--f-titulo);margin:22px 0 8px}
+.antes-depois{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:56px}
+.antes-depois div{border-radius:var(--raio);padding:40px 36px;font:400 34px/1.32 var(--f-texto);background:var(--cartao);color:var(--tinta-cartao);border:var(--borda)}
+.antes-depois div:last-child{background:var(--preench);color:var(--tinta-destaque);border:0}
+.antes-depois small{display:block;font:700 28px var(--f-texto);letter-spacing:3px;text-transform:uppercase;margin-bottom:14px}
+.citacao{font:var(--peso-titulo) 72px/1.15 var(--f-citacao);font-style:var(--estilo-citacao);letter-spacing:-1px}
+.citacao::before{content:'“';display:block;font:800 200px/.6 var(--f-titulo);color:var(--destaque);margin-bottom:20px;font-style:normal}
+.numero{font:800 260px/.92 var(--f-titulo);letter-spacing:-8px;color:var(--destaque);white-space:nowrap}
+.acao{margin-top:60px;align-self:flex-start;display:inline-flex;align-items:center;gap:22px;border-radius:80px;padding:30px 52px;font:800 42px var(--f-texto);background:var(--preench);color:var(--tinta-destaque)}
+.acao::after{content:'→'}
+/* objeto recortado (PNG sem fundo): ocupa o espaço que sobra abaixo do texto, nunca por cima dele */
+.objeto{flex:1 1 0;min-height:430px;margin:24px -60px 0 0;background:right bottom/contain no-repeat;filter:drop-shadow(0 30px 40px rgba(0,0,0,.28))}
+.com-objeto:has(.topo) .objeto{margin:24px -60px -110px 190px} /* na capa o rodapé é só o "arrasta", à esquerda */
+.lamina.com-objeto,.lamina.com-ponte{justify-content:flex-start;padding-top:210px}
+/* ponte: o mesmo objeto cortado entre duas lâminas seguidas (sai de uma, entra na outra) */
+.ponte{position:absolute;bottom:150px;width:600px;height:600px;background:center/contain no-repeat;z-index:1}
+.ponte.sai{right:-300px}
+.ponte.entra{left:-300px}
+.com-ponte .rodape{z-index:4}
+.com-objeto .rodape{justify-content:flex-start}
+.com-objeto .rodape .pg{display:none}
+.com-objeto::after,.com-foto::after,.com-ponte::after,.sem-numero::after{display:none}
+/* foto de fundo inteira */
+.foto{position:absolute;inset:0;background:center/cover;z-index:0}
+.foto::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.1) 0,rgba(0,0,0,.05) calc(var(--corte,700px) - 270px),rgba(8,8,9,.82) calc(var(--corte,700px) - 24px),rgba(8,8,9,.94) 100%)}
+/* o seletor repetido vale mais que clara/escura: sobre foto, o texto é sempre claro */
+.lamina.lamina.lamina.com-foto{--destaque:var(--marca);--fundo:#333335;--tinta:#fff} /* fundo no pior caso: o escuro por cima de uma foto branca */
+.lamina.com-foto{justify-content:flex-end}
+/* texto pequeno solto sobre foto ganha fundo próprio: lê bem até em foto branca */
+.com-foto .topo span:last-child:not(.pilula),.com-meia .topo span:last-child:not(.pilula){background:rgba(8,8,9,.74);color:#fff;border-radius:60px;padding:15px 26px}
+
+/* foto só na metade de cima (notícia): <div class="foto meia"> numa lâmina com-meia */
+.foto.meia{inset:0 0 auto 0;height:660px}
+.foto.meia::after{background:linear-gradient(180deg,rgba(0,0,0,.45) 0,rgba(0,0,0,0) 30%)}
+.lamina.com-meia{justify-content:flex-start;padding-top:760px}
+.com-meia .etiqueta{position:absolute;left:96px;top:630px;margin:0;padding:17px 26px 15px;background:var(--preench);color:var(--tinta-destaque);letter-spacing:2px}
+.com-meia h1{font-size:108px}
+.com-meia h2{font-size:84px}
+.com-meia p{margin-top:30px;font-size:42px}
+.com-meia::after{display:none}
+/* duelo: a lâmina partida ao meio, um lado contra o outro */
+.lamina.com-duelo{padding:0}
+.com-duelo::after,.com-duelo::before{display:none}
+.com-duelo .duelo{position:absolute!important;inset:0;display:grid;grid-template-rows:1fr 1fr}
+.lado{position:relative;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:60px 96px;background:var(--cartao) center/cover;color:var(--tinta-cartao);overflow:hidden}
+.lado+.lado{background-color:var(--preench);color:var(--tinta-destaque);padding-bottom:140px}
+.lado small{font:700 30px/1 var(--f-texto);letter-spacing:2px;text-transform:uppercase;padding:17px 24px 15px;margin-bottom:28px;background:var(--tinta-cartao);color:var(--cartao-cheio)}
+.lado+.lado small{background:var(--tinta-destaque);color:var(--preench)}
+.lado h1,.lado h2{font-size:84px;color:inherit}
+.lado h1 em,.lado h2 em{color:inherit!important;background:none!important;padding:0!important;margin:0!important;display:inline!important;text-decoration:underline;text-decoration-thickness:8px;text-underline-offset:10px;text-shadow:none!important}
+.lado p{margin-top:20px;font-size:40px}
+.lado[style*="background-image"]{justify-content:flex-end;color:#fff;padding-bottom:64px}
+.lado+.lado[style*="background-image"]{padding-bottom:150px}
+.lado[style*="background-image"]::before{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,8,9,.05) 0,rgba(8,8,9,.1) calc(var(--corte-lado,50%) - 170px),rgba(8,8,9,.8) var(--corte-lado,50%),rgba(8,8,9,.9) 100%)}
+.lado[style*="background-image"]>*{position:relative}
+.lado[style*="background-image"]:first-child small{background:#fff;color:#0B0B0C}
+.lado+.lado[style*="background-image"] small{background:var(--preench);color:var(--tinta-destaque)}
+.com-duelo .rodape{color:var(--tinta-destaque)}
+.com-duelo:has(.lado+.lado[style*="background-image"]) .rodape{color:#fff}
+
+/* ============================== ESTILOS ============================== */
+/* VIDRO: escuro, grade, cartões translúcidos com brilho */
+body.vidro{--marca:var(--cliente,#3FC6CB);--marca-2:var(--cliente-2,#E07A72);--marca-brilho:color-mix(in srgb,var(--marca) 45%,transparent);--f-titulo:'Plus Jakarta Sans',sans-serif;--f-texto:'Plus Jakarta Sans',sans-serif;--f-citacao:'Plus Jakarta Sans',sans-serif;--estilo-citacao:normal;--peso-titulo:800;--esp-titulo:-2px;--caixa:none;
+  --fundo:color-mix(in srgb,var(--marca) 26%,#03080A);--tinta:#fff;--destaque:var(--marca);--tinta-destaque:#03100F;--cartao:rgba(255,255,255,.06);--tinta-cartao:#fff;--destaque-cartao:var(--marca);--raio:28px;--borda:3px solid var(--marca);--sombra:0 0 40px var(--marca-brilho)}
+body.vidro .lamina{--borda:3px solid var(--destaque-cartao)}
+body.vidro .lamina{background:radial-gradient(ellipse at 78% 82%,color-mix(in srgb,var(--marca) 30%,#03080A) 0%,color-mix(in srgb,var(--marca) 15%,#03080A) 42%,color-mix(in srgb,var(--marca) 4%,#03080A) 100%)}
+body.vidro .lamina::before{content:'';position:absolute;inset:0;z-index:1;background-image:linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px);background-size:54px 54px}
+body.vidro .com-foto .pilula,body.vidro .com-meia .pilula{background:rgba(5,16,18,.82)}
+body.vidro h1 em,body.vidro h2 em{text-shadow:0 0 28px var(--marca-brilho)}
+body.vidro .balao.dele{background:rgba(255,255,255,.06);color:#fff;border:3px solid var(--marca-2)}
+
+/* EDITORIAL: papel claro, serifa itálica misturada com letra fina e forte */
+body.editorial{--marca:var(--cliente,#B4532A);--f-titulo:'Plus Jakarta Sans',sans-serif;--f-texto:'Plus Jakarta Sans',sans-serif;--f-citacao:'Playfair Display',serif;--estilo-citacao:italic;--peso-titulo:300;--esp-titulo:-2px;--caixa:none;
+  --fundo:#F3F0EA;--tinta:#16181A;--destaque:var(--marca);--tinta-destaque:#F3F0EA;--cartao:#FFFFFF;--tinta-cartao:#16181A;--destaque-cartao:var(--marca);--raio:18px;--borda:0;--sombra:0 18px 40px rgba(0,0,0,.07)}
+body.editorial h1 em,body.editorial h2 em{font-family:'Playfair Display',serif;font-style:italic;font-weight:500}
+body.editorial h1 b,body.editorial h2 b{font-weight:800}
+body.editorial .lamina.escura{--fundo:#16181A;--tinta:#F3F0EA;--destaque:var(--marca);--tinta-destaque:#16181A;--cartao:#24272A;--tinta-cartao:#F3F0EA;--destaque-cartao:var(--marca)}
+body.editorial .lamina::before{content:'';position:absolute;left:96px;right:96px;top:176px;height:2px;background:currentColor;opacity:.15;z-index:1}
+body.editorial .lamina:not(:has(.topo))::before{top:96px}
+body.editorial .com-foto::before{display:none}
+body.editorial .topo,body.editorial .rodape{letter-spacing:3px;font-size:28px;text-transform:uppercase}
+
+/* CONTRASTE: preto, letra gigante em caixa alta, faixa de cor */
+body.contraste{--marca:var(--cliente,#FFB800);--f-titulo:'Inter Tight',sans-serif;--f-texto:'Plus Jakarta Sans',sans-serif;--f-citacao:'Inter Tight',sans-serif;--estilo-citacao:normal;--peso-titulo:800;--esp-titulo:-1px;--caixa:uppercase;
+  --fundo:#0B0B0C;--tinta:#fff;--destaque:var(--marca);--tinta-destaque:#0B0B0C;--cartao:#1C1C1F;--tinta-cartao:#fff;--destaque-cartao:var(--marca);--raio:16px;--borda:0;--sombra:none}
+body.contraste h1,body.contraste h2{line-height:1.14;word-spacing:.08em}
+body.contraste h1 em,body.contraste h2 em{background:var(--preench);color:var(--tinta-destaque);padding:0 14px;border-radius:10px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+body.contraste .lamina.clara{--fundo:var(--marca);--tinta:#0B0B0C;--destaque:#0B0B0C;--tinta-destaque:var(--marca);--cartao:#0B0B0C;--tinta-cartao:#fff}
+
+/* ÁCIDO: preto com verde-limão, objeto 3D recortado, grotesca larga */
+body.acido{--marca:var(--cliente,#C6FF3D);--f-titulo:'Unbounded',sans-serif;--f-texto:'Manrope',sans-serif;--f-citacao:'Unbounded',sans-serif;--estilo-citacao:normal;--peso-titulo:800;--esp-titulo:-2px;--caixa:none;
+  --fundo:#0A0A0A;--tinta:#F4F4F4;--destaque:var(--marca);--tinta-destaque:#0A0A0A;--cartao:#161616;--tinta-cartao:#F4F4F4;--destaque-cartao:var(--marca);--raio:26px;--borda:2px solid #2A2A2A;--sombra:none}
+body.acido .lamina::before{content:'';position:absolute;width:820px;height:820px;right:-260px;top:-260px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--marca) 18%,transparent) 0%,transparent 70%);z-index:1}
+body.acido.infinito .lamina::before,body.acido .com-foto::before{display:none}
+body.acido .lamina.clara{--fundo:var(--marca);--tinta:#0A0A0A;--destaque:#0A0A0A;--tinta-destaque:var(--marca);--cartao:#0A0A0A;--tinta-cartao:#F4F4F4;--destaque-cartao:var(--marca)}
+
+body.acido .clara h2 em,body.acido .clara h1 em{background:var(--preench);color:var(--tinta-destaque);padding:0 16px;border-radius:12px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+body.acido .clara .antes-depois div:last-child,body.contraste .clara .antes-depois div:last-child{background:#fff;color:#0A0A0A}
+
+body.acido h1{font-size:92px;line-height:1.14}
+body.acido h2{font-size:70px;line-height:1.16}
+body.acido .passo strong{font-size:42px}
+body.acido .grade div strong{font-size:32px}
+
+/* ELÉTRICO: azul forte, cartões pretos, números gigantes */
+body.eletrico{--marca:var(--cliente,#3D2BFF);--marca-2:var(--cliente-2,#D7FF3A);--f-titulo:'Space Grotesk',sans-serif;--f-texto:'Space Grotesk',sans-serif;--f-citacao:'Space Grotesk',sans-serif;--estilo-citacao:normal;--peso-titulo:700;--esp-titulo:-3px;--caixa:none;
+  --fundo:var(--marca);--tinta:#fff;--destaque:var(--marca-2);--tinta-destaque:#0A0A1A;--cartao:#0A0A1A;--tinta-cartao:#fff;--destaque-cartao:var(--marca-2);--raio:22px;--borda:0;--sombra:none}
+body.eletrico .lamina.escura{--fundo:#0A0A1A;--cartao:#1A1A33}
+body.eletrico .lamina.lamina.lamina.com-foto{--destaque:var(--marca-2)}
+body.eletrico .lamina:has(.topo)::before{display:none}
+body.eletrico .lamina::before{content:'';position:absolute;left:96px;top:96px;width:28px;height:28px;background:var(--preench);transform:rotate(45deg);z-index:1}
+
+/* ELEGANTE: serifa clássica, tom rosado, muito respiro */
+body.elegante{--marca:var(--cliente,#9C6B5E);--f-titulo:'Cormorant Garamond',serif;--f-texto:'Manrope',sans-serif;--f-citacao:'Cormorant Garamond',serif;--estilo-citacao:italic;--peso-titulo:500;--esp-titulo:-1px;--caixa:none;
+  --fundo:#F4E9E4;--tinta:#3B2A26;--destaque:var(--marca);--tinta-destaque:#F4E9E4;--cartao:#FBF5F2;--tinta-cartao:#3B2A26;--destaque-cartao:var(--marca);--raio:32px;--borda:1px solid rgba(59,42,38,.18);--sombra:none}
+body.elegante h1{font-size:132px}
+body.elegante h2{font-size:100px}
+body.elegante h1 em,body.elegante h2 em{font-style:italic}
+body.elegante .lamina.escura{--fundo:#3B2A26;--tinta:#F4E9E4;--destaque:var(--marca);--tinta-destaque:#3B2A26;--cartao:#4A3631;--tinta-cartao:#F4E9E4;--destaque-cartao:var(--marca)}
+body.elegante .passo b{font-family:var(--f-texto);font-size:52px}
+body.elegante .numero{font-family:var(--f-texto);font-weight:300}
+body.elegante .lamina::after{font-family:var(--f-texto)}
+body.elegante .lamina::before{content:'';position:absolute;inset:48px;border:1px solid currentColor;opacity:.18;border-radius:28px;z-index:1}
+
+/* CANETÃO: letra de mão enorme em papel de caderno */
+body.canetao{--marca:var(--cliente,#1B3FBF);--marca-2:var(--cliente-2,#FFE14A);--f-titulo:'Permanent Marker',cursive;--f-texto:'Kalam',cursive;--f-citacao:'Permanent Marker',cursive;--estilo-citacao:normal;--peso-titulo:400;--esp-titulo:-1px;--caixa:uppercase;
+  --fundo:#F6F1E6;--tinta:var(--marca);--destaque:var(--marca);--tinta-destaque:#F6F1E6;--cartao:#FFFDF6;--tinta-cartao:var(--marca);--destaque-cartao:var(--marca);--raio:28px 14px 32px 12px/14px 30px 12px 28px;--borda:5px solid var(--marca);--sombra:none}
+body.canetao .lamina{--borda:5px solid var(--destaque)}
+body.canetao .lamina{background-image:repeating-linear-gradient(180deg,transparent 0 65px,rgba(40,70,140,.13) 65px 67px)}
+body.canetao .lamina::before{content:'';position:absolute;left:58px;top:0;bottom:0;width:3px;background:rgba(214,70,70,.35);z-index:1}
+body.canetao .lamina::after{display:none}
+body.canetao h1{font-size:140px;line-height:1.2}
+body.canetao h2{font-size:100px;line-height:1.22}
+body.canetao .numero{font-weight:400;font-size:280px;letter-spacing:4px;line-height:1.15}
+body.canetao h1 em,body.canetao h2 em{color:var(--tinta-marcador);background:linear-gradient(100deg,transparent 0,var(--marca-2) 2%,var(--marca-2) 97%,transparent 100%) 0 60%/100% 88% no-repeat;-webkit-box-decoration-break:clone;box-decoration-break:clone;padding:0 10px;margin-left:-10px}
+body.canetao .com-foto h1{font-size:112px}
+body.canetao .com-meia h1,body.canetao .com-meia h2{font-size:88px}
+body.canetao .lado h1,body.canetao .lado h2{font-size:68px}
+body.canetao .com-foto,body.canetao .com-duelo{background-image:none}
+body.canetao .com-foto::before,body.canetao .com-meia::before{display:none}
+body.canetao p,body.canetao .cartao,body.canetao .balao{font-size:50px;line-height:1.3}
+body.canetao .passo b{background:none;color:var(--destaque);border:6px solid var(--destaque);border-radius:52% 48% 55% 45%/48% 55% 45% 52%;padding-top:6px}
+body.canetao .passo span{font-size:46px}
+body.canetao .passo strong,body.canetao .grade div strong{font-weight:400}
+body.canetao .objeto{filter:drop-shadow(5px 0 0 #fff) drop-shadow(-5px 0 0 #fff) drop-shadow(0 5px 0 #fff) drop-shadow(0 -5px 0 #fff) drop-shadow(0 14px 16px rgba(0,0,0,.25))}
+body.canetao .acao{border-radius:60px 40px 66px 38px/44px 60px 40px 62px}
+
+/* MANCHETE: foto em cima, título de notícia embaixo */
+body.manchete{--marca:var(--cliente,#FF4B2B);--f-titulo:'Anton',sans-serif;--f-texto:'Archivo',sans-serif;--f-citacao:'Anton',sans-serif;--estilo-citacao:normal;--peso-titulo:400;--esp-titulo:0px;--caixa:uppercase;
+  --fundo:#0C0C0D;--tinta:#fff;--destaque:var(--marca);--tinta-destaque:#fff;--cartao:#1B1B1D;--tinta-cartao:#fff;--destaque-cartao:var(--marca);--raio:0px;--borda:0;--sombra:none}
+body.manchete h1,body.manchete h2{line-height:1.16}
+body.manchete h1 em,body.manchete h2 em{display:inline-block}
+body.manchete h2{font-size:104px}
+body.manchete .numero{font-weight:400;font-size:320px;letter-spacing:2px;line-height:1.1}
+body.manchete .citacao::before,body.canetao .citacao::before,body.manchete .passo b,body.canetao .passo b{font-weight:400}
+body.manchete .com-meia h2{font-size:92px}
+body.manchete .lamina.clara{--fundo:#F4F2EE;--tinta:#0C0C0D;--cartao:#fff;--tinta-cartao:#0C0C0D}
+body.manchete .cartao{border-left:14px solid var(--destaque-cartao)}
+body.manchete .passo strong,body.manchete .grade div strong{font-weight:400;line-height:1.25}
+body.manchete .lamina:not(.com-meia):not(.com-foto):not(.com-duelo)::before{content:'';position:absolute;left:96px;top:96px;width:150px;height:16px;background:var(--preench);z-index:1}
+body.manchete .lamina:has(.topo)::before{display:none}
+
+/* DUELO: cores chapadas, um lado apagado e o outro na cor do cliente */
+body.duelo{--marca:var(--cliente,#1F8A5B);--f-titulo:'Poppins',sans-serif;--f-texto:'Poppins',sans-serif;--f-citacao:'Poppins',sans-serif;--estilo-citacao:normal;--peso-titulo:700;--esp-titulo:-2px;--caixa:none;
+  --fundo:#FAF7F2;--tinta:#1E1E1E;--destaque:var(--marca);--tinta-destaque:#fff;--cartao:#E4DED4;--tinta-cartao:#1E1E1E;--destaque-cartao:var(--marca);--raio:24px;--borda:0;--sombra:none}
+body.duelo .lamina.escura{--fundo:var(--marca);--tinta:#fff;--destaque:#fff;--tinta-destaque:var(--marca);--cartao:color-mix(in srgb,var(--marca) 78%,#000);--tinta-cartao:#fff;--destaque-cartao:#fff}
+
+/* ADESIVO: foto inteira e texto em tarjas, como no story */
+body.adesivo{--marca:var(--cliente,#E5397F);--f-titulo:'Poppins',sans-serif;--f-texto:'Poppins',sans-serif;--f-citacao:'Poppins',sans-serif;--estilo-citacao:normal;--peso-titulo:700;--esp-titulo:-1px;--caixa:none;
+  --fundo:color-mix(in srgb,color-mix(in srgb,var(--marca) 26%,#fff) 95%,#000);--tinta:#141414;--destaque:var(--marca);--tinta-destaque:#fff;--cartao:#fff;--tinta-cartao:#141414;--destaque-cartao:var(--marca);--raio:20px;--borda:0;--sombra:0 14px 34px rgba(0,0,0,.12)}
+body.adesivo h1{font-size:84px;line-height:1.5}
+body.adesivo h2{font-size:68px;line-height:1.5}
+body.adesivo p{font-size:42px;line-height:1.5;font-weight:500;margin-top:26px}
+body.adesivo .tira{background:#fff;color:#141414;padding:0 .3em;border-radius:12px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+body.adesivo .tira em{color:var(--destaque-cartao)}
+body.adesivo .etiqueta{align-self:flex-start;letter-spacing:1px;text-transform:none;font-size:34px;padding:16px 22px 14px;border-radius:12px;background:var(--preench);color:var(--tinta-destaque);margin-bottom:22px}
+body.adesivo .foto::after{background:linear-gradient(180deg,rgba(0,0,0,.28) 0,rgba(0,0,0,0) 18%,rgba(0,0,0,0) 80%,rgba(0,0,0,.45) 100%)}
+body.adesivo .com-foto{--tinta:#fff}
+body.adesivo .com-foto .rodape>span:not(:empty):not(.pilula){background:rgba(8,8,9,.74);border-radius:12px;padding:10px 18px}
+body.adesivo .lamina::after{display:none}
+.lamina.com-foto.no-alto{justify-content:flex-start;padding-top:230px}
+.no-alto .foto::after{background:linear-gradient(180deg,rgba(8,8,9,.92) 0,rgba(8,8,9,.82) calc(var(--fim,600px) + 10px),rgba(8,8,9,.05) calc(var(--fim,600px) + 240px),rgba(8,8,9,.05) 76%,rgba(8,8,9,.82) 89%)}
+
+/* INFINITO: uma imagem só atravessando todas as lâminas (soma com qualquer estilo) */
+body.infinito .lamina{--veu:color-mix(in srgb,var(--fundo) var(--forca,80%),transparent);background-color:var(--fundo);background-image:linear-gradient(var(--veu),var(--veu)),var(--panorama);background-size:auto,calc(1080px * var(--total)) auto;background-position:0 0,calc(-1080px * var(--i)) center;background-repeat:no-repeat}
+body.infinito .lamina::after{display:none}
+
+/* modo exportação ?l=N: mostra só a lâmina N, sem margem */
+body.uma{padding:0;gap:0;background:none;display:block}
+body.uma .lamina{display:none}
+body.uma .lamina.ativa{display:flex}
+</style>
+</head>
+<body class="vidro">
+
+<!-- Foto ou logo no círculo do @: <span class="pilula"><i style="background-image:url(imagens/perfil.jpg)"></i>@perfil</span> -->
+<!-- ===== CAPA: até 7 palavras. Sem imagem: tire a classe com-objeto e o bloco objeto.
+     Com foto: troque com-objeto por com-foto e o objeto por <div class="foto" style="background-image:url(imagens/foto.jpg)"></div> ===== -->
+<section class="lamina com-objeto">
+  <div class="topo"><span class="pilula"><i></i>@[perfil]</span><span>[CIDADE OU SEGMENTO]</span></div>
+  <div class="etiqueta">[PARA QUEM É]</div>
+  <h1>[TÍTULO COM UMA <em>PALAVRA</em>]</h1>
+  <p class="fino">[APOIO, ATÉ 15 PALAVRAS]</p>
+  <div class="objeto" style="background-image:url(imagens/objeto-capa.png)"></div>
+  <div class="rodape"><span></span><span>arrasta →</span></div>
+</section>
+
+<!-- ===== CAPA DE NOTÍCIA (estilo manchete): foto horizontal em cima =====
+<section class="lamina com-meia"><div class="foto meia" style="background-image:url(imagens/foto-capa.png)"></div><div class="topo">...</div><div class="etiqueta">...</div><h1>...</h1><div class="rodape">...</div></section>
+-->
+
+<!-- ===== DUELO: dois lados da mesma situação. Cada lado aceita foto horizontal: <div class="lado" style="background-image:url(imagens/lado-1.png)"> =====
+<section class="lamina com-duelo"><div class="duelo"><div class="lado"><small>...</small><h2>...</h2></div><div class="lado"><small>...</small><h2>...</h2></div></div><div class="rodape">...</div></section>
+-->
+
+<!-- ===== CENA: o que o público vive ===== -->
+<section class="lamina">
+  <h2>[TÍTULO DA CENA]</h2>
+  <div class="cartao"><small>[A CENA]</small>[A CENA COM AS PALAVRAS DO PÚBLICO]</div>
+  <div class="rodape"><span>@[perfil]</span><span class="pg"></span></div>
+</section>
+
+<!-- ===== POR QUE ACONTECE: grade de ícones (2 ou 4 itens) ===== -->
+<section class="lamina">
+  <h2>[POR QUE <em>ACONTECE</em>]</h2>
+  <div class="grade">
+    <div><span class="ic" data-ic="clock"></span><strong>[CAUSA]</strong>[EXPLICAÇÃO CURTA]</div>
+    <div><span class="ic" data-ic="clock"></span><strong>[CAUSA]</strong>[EXPLICAÇÃO CURTA]</div>
+  </div>
+  <div class="rodape"><span>@[perfil]</span><span class="pg"></span></div>
+</section>
+
+<!-- ===== PONTE (opcional): o objeto é cortado entre esta lâmina e a próxima. Texto só na metade de cima =====
+<section class="lamina com-ponte"><h2>...</h2><p>...</p><div class="ponte sai" style="background-image:url(imagens/objeto-ponte.png)"></div>...</section>
+<section class="lamina com-ponte"><h2>...</h2><p>...</p><div class="ponte entra" style="background-image:url(imagens/objeto-ponte.png)"></div>...</section>
+-->
+
+<!-- ===== CONVERSA: pergunta do público e resposta ===== -->
+<section class="lamina">
+  <h2>[TÍTULO]</h2>
+  <div class="balao"><small>[PÚBLICO]</small>[A PERGUNTA OU QUEIXA]</div>
+  <div class="balao dele"><small>[CLIENTE]</small>[A RESPOSTA CURTA]</div>
+  <div class="rodape"><span>@[perfil]</span><span class="pg"></span></div>
+</section>
+
+<!-- ===== PASSOS: no máximo 2, cada um com o porquê ===== -->
+<section class="lamina">
+  <h2>[TÍTULO]</h2>
+  <div class="passo"><b>1</b><span><strong>[O QUE FAZER]</strong>[POR QUÊ]</span></div>
+  <div class="passo"><b>2</b><span><strong>[O QUE FAZER]</strong>[POR QUÊ]</span></div>
+  <div class="rodape"><span>@[perfil]</span><span class="pg"></span></div>
+</section>
+
+<!-- ===== ANTES E DEPOIS ===== -->
+<section class="lamina">
+  <h2>[TÍTULO]</h2>
+  <div class="antes-depois">
+    <div><small>Antes</small>[COMO ERA]</div>
+    <div><small>Depois</small>[COMO FICOU]</div>
+  </div>
+  <div class="rodape"><span>@[perfil]</span><span class="pg"></span></div>
+</section>
+
+<!-- ===== CITAÇÃO: frase real do cliente ou de um cliente dele (com autorização) ===== -->
+<section class="lamina">
+  <div class="citacao">[A FRASE]</div>
+  <p class="fino">[QUEM DISSE]</p>
+  <div class="rodape"><span>@[perfil]</span><span class="pg"></span></div>
+</section>
+
+<!-- ===== NÚMERO: só com prova real; até 5 caracteres ===== -->
+<section class="lamina">
+  <div class="etiqueta">[DE ONDE VEM O NÚMERO]</div>
+  <div class="numero">[000]</div>
+  <p>[O QUE ELE SIGNIFICA]</p>
+  <div class="rodape"><span>@[perfil]</span><span class="pg"></span></div>
+</section>
+
+<!-- ===== EXEMPLO: quando não há prova real (rótulo obrigatório) ===== -->
+<section class="lamina">
+  <h2>[TÍTULO CURTO]</h2>
+  <div class="cartao"><small>Exemplo do dia a dia</small>[A CENA DO EXEMPLO]</div>
+  <div class="rodape"><span>@[perfil]</span><span class="pg"></span></div>
+</section>
+
+<!-- ===== FECHAMENTO: uma ação só. Repete o objeto da capa; sem objeto, tire com-objeto e o bloco ===== -->
+<section class="lamina com-objeto">
+  <h2>[A AÇÃO EM UMA <em>FRASE</em>]</h2>
+  <div class="acao">[O BOTÃO]</div>
+  <div class="objeto" style="background-image:url(imagens/objeto-capa.png)"></div>
+  <div class="rodape"><span class="pilula"><i></i>@[perfil]</span><span class="pg"></span></div>
+</section>
+
+<script>
+const ls = [...document.querySelectorAll('.lamina')];
+if (document.body.matches('.adesivo')) document.querySelectorAll('.lamina > h1, .lamina > h2, .lamina > p').forEach(e => { e.innerHTML = `<span class="tira">${e.innerHTML}</span>`; });
+document.body.style.setProperty('--total', ls.length);
+ls.forEach((l, i) => {
+  l.dataset.n = String(i + 1).padStart(2, '0');
+  l.style.setProperty('--i', i);
+  const pg = l.querySelector('.pg');
+  if (pg) pg.textContent = i + 1;
+});
+
+// Palavra com hífen ("e-mail", "segunda-feira") não quebra no meio.
+ls.forEach(l => {
+  const textos = document.createTreeWalker(l, NodeFilter.SHOW_TEXT), alvos = [];
+  while (textos.nextNode()) if (/[\p{L}\d]-[\p{L}\d]/u.test(textos.currentNode.data)) alvos.push(textos.currentNode);
+  alvos.forEach(t => { const s = document.createElement('span'); s.innerHTML = t.data.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/[\p{L}\d]+(-[\p{L}\d]+)+/gu, '<span style="white-space:nowrap">$&</span>'); t.replaceWith(...s.childNodes); });
+});
+
+// ---- Contraste: ajusta a cor do texto e do destaque quando a cor do cliente apagaria no fundo.
+const tela = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+tela.canvas.width = tela.canvas.height = 1;
+const rgb = (cor, sobre) => { tela.clearRect(0, 0, 1, 1); for (const c of [sobre, cor]) if (c) { tela.fillStyle = c; tela.fillRect(0, 0, 1, 1); } return [...tela.getImageData(0, 0, 1, 1).data].slice(0, 3); };
+const luz = c => { const [r, g, b] = c.map(v => { v /= 255; return v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }); return .2126 * r + .7152 * g + .0722 * b; };
+const razao = (a, b) => { const [x, y] = [luz(a), luz(b)].sort((m, n) => n - m); return (x + .05) / (y + .05); };
+const css = c => `rgb(${c.join(',')})`;
+const legivel = (cor, fundo, minimo) => {
+  if (razao(cor, fundo) >= minimo) return cor;
+  const alvo = razao([255, 255, 255], fundo) > razao([11, 11, 12], fundo) ? [255, 255, 255] : [11, 11, 12];
+  if (Math.max(...cor) - Math.min(...cor) < 30) return alvo; // cor neutra: vai direto ao preto ou branco
+  // Clareia ou escurece mantendo a cor viva, em vez de misturar com cinza.
+  const [r, g, b] = cor.map(v => v / 255), mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn, L = (mx + mn) / 2;
+  const S = Math.max(alvo[0] > 128 && L < .35 ? .6 : 0, d / (1 - Math.abs(2 * L - 1))), H = 60 * (mx === r ? ((g - b) / d + 6) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4);
+  for (let l = L; l > .04 && l < .96; l += alvo[0] > 128 ? .02 : -.02) { const m = rgb(`hsl(${H} ${S * 100}% ${l * 100}%)`); if (razao(m, fundo) >= minimo) return m; }
+  return alvo;
+};
+const pretoOuBranco = f => razao([255, 255, 255], f) > razao([11, 11, 12], f) ? [255, 255, 255] : [11, 11, 12];
+// Texto sobre uma cor: se falta pouco contraste, mexe de leve na cor de trás; se falta muito, troca o texto por preto ou branco.
+const par = (texto, fundo) => {
+  const c = razao(texto, fundo);
+  if (c >= 4.5) return [texto, fundo];
+  if (c >= 3.3) return Math.max(...fundo) - Math.min(...fundo) < 30 ? [legivel(texto, fundo, 4.5), fundo] : [texto, legivel(fundo, texto, 4.5)];
+  const t = pretoOuBranco(fundo);
+  return [t, razao(t, fundo) >= 4.5 ? fundo : legivel(fundo, t, 4.5)];
+};
+ls.forEach(l => {
+  const v = nome => getComputedStyle(l).getPropertyValue(nome).trim();
+  let [tinta, fundo] = par(rgb(v('--tinta')), rgb(v('--fundo')));
+  let fundoReal = fundo;
+  // No infinito a imagem aparece por trás do texto: usa o véu mais leve que ainda garante leitura no trecho mais difícil dela.
+  if (document.body.matches('.infinito')) {
+    const branco = [255, 255, 255], preto = [11, 11, 12];
+    const trecho = (f, veu, pior) => f.map(c => Math.round(c * veu + pior * (1 - veu)));
+    const garantido = (t, f, veu) => Math.min(razao(t, trecho(f, veu, 0)), razao(t, trecho(f, veu, 255)));
+    let achou;
+    for (const veu of [.8, .84, .88, .92]) for (const t of [tinta, branco, preto]) if (!achou && garantido(t, fundo, veu) >= 4.5) achou = [t, veu];
+    if (!achou) { fundo = fundoReal = legivel(fundo, branco, 6.2); achou = [branco, .92]; }
+    tinta = achou[0];
+    l.style.setProperty('--forca', achou[1] * 100 + '%');
+    fundo = trecho(fundo, achou[1], luz(tinta) > .3 ? 255 : 0);
+  }
+  const bruto = rgb(v('--destaque')), claro = luz(fundo) > .3;
+  // Cor quase igual à do fundo: escurece ou clareia; sobre fundo colorido claro, vira preto.
+  const colorido = Math.max(...fundo) - Math.min(...fundo) > 60;
+  const some = razao(bruto, fundo) < (claro ? (colorido ? 1.8 : 1.15) : 2);
+  const destaque = some && claro && colorido ? pretoOuBranco(fundo) : legivel(bruto, fundo, 4.5);
+  const [tintaDestaque, preench] = par(rgb(v('--tinta-destaque')), some ? destaque : bruto);
+  const [tintaCartao, cartao] = par(rgb(v('--tinta-cartao')), rgb(v('--cartao'), css(fundo)));
+  const novo = {
+    '--tinta': tinta, '--fundo': fundoReal, '--destaque': destaque, '--preench': preench, '--tinta-destaque': tintaDestaque,
+    '--tinta-cartao': tintaCartao, '--destaque-cartao': legivel(rgb(v('--destaque-cartao')), cartao, 4.5), '--cartao-cheio': cartao,
+  };
+  const marcador = v('--marca-2');
+  if (marcador) {
+    const caneta = rgb(v('--marca')), fundoMarcador = rgb(marcador); // o marca-texto é o fundo do <em>, também sobre foto
+    novo['--tinta-marcador'] = razao(caneta, fundoMarcador) >= 4.5 ? caneta : pretoOuBranco(fundoMarcador);
+  }
+  for (const [nome, cor] of Object.entries(novo)) l.style.setProperty(nome, css(cor));
+});
+
+// ---- Espaço: se sobra, aumenta o conteúdo (até 24%). Se falta, encolhe título, número e citação (até ~60%).
+function estoura(l) {
+  if ([...l.querySelectorAll('.lado')].some(e => e.firstElementChild && (e.scrollHeight > e.clientHeight + 2 || e.firstElementChild.getBoundingClientRect().top < e.getBoundingClientRect().top + 40 || [...e.children].some(f => f.scrollWidth > f.clientWidth + 2)))) return true;
+  if (l.scrollHeight > 1351) return true;
+  if ([...l.querySelectorAll('h1,h2,p,.numero,.citacao,.cartao,.balao,.passo,.grade>div,.antes-depois>div,.acao,.topo,.rodape')].some(e => e.scrollWidth > e.clientWidth + 2)) return true;
+  const caixa = e => e.getBoundingClientRect(), borda = caixa(l);
+  const filhos = [...l.children].filter(e => !e.matches('.topo,.rodape,.objeto,.foto,.ponte,.duelo') && !(l.matches('.com-meia') && e.matches('.etiqueta')));
+  if (!filhos.length) return false;
+  const alto = Math.min(...filhos.map(e => caixa(e).top)), baixo = Math.max(...filhos.map(e => caixa(e).bottom));
+  const topo = l.querySelector('.topo'), rodape = l.querySelector('.rodape'), ponte = l.querySelector('.ponte');
+  if (filhos.some(e => caixa(e).right > borda.right - 40)) return true;
+  if (!l.matches('.com-meia') && alto < (topo ? caixa(topo).bottom + 44 : borda.top + 140)) return true;
+  if (rodape && baixo > caixa(rodape).top - 24) return true;
+  return !!(ponte && baixo > caixa(ponte).top - 10);
+}
+function caber(l) {
+  for (let k = 0; k < 8 && estoura(l); k++) {
+    l.querySelectorAll('h1, h2, .numero, .citacao, .topo').forEach(e => { e.style.fontSize = (parseFloat(getComputedStyle(e).fontSize) * 0.94) + 'px'; });
+  }
+  if (estoura(l)) return false;
+  if (!l.querySelector('.objeto, .foto:not(.meia), .ponte, .duelo')) {
+    const filhos = [...l.children].filter(e => !e.matches('.topo, .rodape, .foto') && !(l.matches('.com-meia') && e.matches('.etiqueta')));
+    const usar = z => filhos.forEach(e => { e.style.zoom = z; });
+    // Testa do maior para o menor: às vezes um tamanho maior cabe melhor, porque o título quebra em outro lugar.
+    for (let z = document.body.matches('.canetao') ? 1.4 : 1.24; z > 1; z -= .04) { usar(z); if (!estoura(l)) break; usar(1); }
+  }
+  return !estoura(l);
+}
+// O número grande do fundo só aparece quando não passa atrás de texto. O escuro da foto começa junto com o texto.
+function acabamento(l) {
+  l.querySelectorAll('.lado').forEach(e => { const t = e.querySelector('h1, h2, p'); if (t) e.style.setProperty('--corte-lado', (t.getBoundingClientRect().top - e.getBoundingClientRect().top - 12) + 'px'); });
+  const y0 = l.getBoundingClientRect().top, filhos = [...l.children].filter(e => !e.matches('.topo,.rodape,.objeto,.foto,.ponte,.duelo'));
+  if (!filhos.length) return;
+  l.classList.toggle('sem-numero', Math.max(...filhos.map(e => e.getBoundingClientRect().bottom)) - y0 > 900);
+  l.style.setProperty('--fim', Math.max(...filhos.map(e => e.getBoundingClientRect().bottom)) - y0 + 'px');
+  l.style.setProperty('--corte', Math.min(...filhos.map(e => e.getBoundingClientRect().top)) - y0 + 'px');
+}
+const n = new URLSearchParams(location.search).get('l');
+if (n) { document.body.classList.add('uma'); if (ls[n - 1]) ls[n - 1].classList.add('ativa'); }
+document.fonts.ready.then(() => {
+  const vazia = l => [...l.querySelectorAll('.lado')].some(e => !e.textContent.trim()) || ![...l.children].some(e => !e.matches('.topo,.rodape') && (e.textContent.trim() || e.matches('.objeto,.foto')));
+  const laminas = (n ? [ls[n - 1]] : ls).map(l => l && ({ cabe: caber(l), vazia: vazia(l) }));
+  (n ? [ls[n - 1]] : ls).forEach(l => l && acabamento(l));
+  const fontes = [...document.fonts];
+  // O exportar.mjs lê este relatório.
+  document.body.dataset.relatorio = JSON.stringify({ laminas, fontes: fontes.some(f => f.status === 'loaded') && !fontes.some(f => f.status === 'error') });
+});
+</script>
+</body>
+</html>
