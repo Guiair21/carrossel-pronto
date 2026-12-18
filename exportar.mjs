@@ -7,8 +7,12 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { abrirNavegador } from './navegador.mjs';
 
 const arquivo = process.argv[2];
-if (!arquivo || !existsSync(arquivo)) {
+if (!arquivo) {
   console.error('Uso: node exportar.mjs caminho/para/carrossel.html');
+  process.exit(1);
+}
+if (!existsSync(arquivo)) {
+  console.error(`Arquivo não encontrado: ${arquivo}. Confira o caminho do carrossel.html.`);
   process.exit(1);
 }
 const caminho = resolve(arquivo);
@@ -35,7 +39,7 @@ for (const m of limpo.matchAll(/<(\w+)\b[^>]*\bclass=["'](?:[^"']*\s)?ic(?:\s[^"
 const imagens = [...limpo.matchAll(/url\(\s*(['"]?)(.*?)\1\s*\)/g), ...limpo.matchAll(/<img\b[^>]*?\bsrc=(["'])(.*?)\1/g)].map(m => m[2]);
 for (const img of new Set(imagens)) {
   if (/^(data:|https?:|#)/.test(img)) continue;
-  if (!existsSync(resolve(pasta, decodeURI(img)))) erros.push(`imagem não encontrada: ${img}`);
+  if (!existsSync(resolve(pasta, decodeURI(img)))) erros.push(`imagem não encontrada: ${img}. Salve o arquivo com esse nome em imagens/, ou troque o <img> por <div class="falta-imagem" data-arquivo="..."> até ela chegar.`);
 }
 if (erros.length) {
   console.error('Antes de exportar, corrija:\n- ' + erros.join('\n- '));
@@ -68,9 +72,12 @@ async function gravar(destino, dados) {
 }
 
 // 4. Gera um PNG por lâmina e confere o tamanho de cada um.
-for (const f of readdirSync(pasta)) if (/^lamina-\d+\.png$/.test(f)) try { rmSync(join(pasta, f), { force: true, maxRetries: 5, retryDelay: 200 }); } catch {}
+for (const f of readdirSync(pasta)) if (/^(rascunho-)?lamina-\d+\.png$/.test(f)) try { rmSync(join(pasta, f), { force: true, maxRetries: 5, retryDelay: 200 }); } catch {}
 let ok = 0;
-for (const [i, { cabe, vazia }] of laminas.entries()) {
+const pendentes = [];
+// Se falta imagem em qualquer lâmina, o carrossel inteiro é rascunho: nenhuma sai com nome de pronta.
+const rascunho = laminas.some(l => (l.faltam || []).length);
+for (const [i, { cabe, vazia, problemas = [], avisos = [], faltam = [] }] of laminas.entries()) {
   const num = i + 1;
   if (vazia) { console.error(`lâmina ${num}: vazia. Preencha ou apague.`); continue; }
   let png, motivo = 'a página não respondeu';
@@ -78,12 +85,22 @@ for (const [i, { cabe, vazia }] of laminas.entries()) {
     try { if (await navegador.abrir(`${url}?l=${num}`, 'document.body.dataset.relatorio')) png = await navegador.foto(); }
     catch (e) { motivo = e.message; await navegador.fechar(); navegador = await abrirNavegador(); }
   }
+  if (png && !cabe) {
+    console.error(`lâmina ${num}: corrija e rode de novo:\n  - ` + (problemas.length ? problemas.join('\n  - ') : 'texto demais, não coube.'));
+    continue;
+  }
   if (!png) { console.error(`lâmina ${num}: o navegador não gerou a imagem (${motivo}). Rode de novo.`); continue; }
   if (png.readUInt32BE(16) !== 1080 || png.readUInt32BE(20) !== 1350) { console.error(`lâmina ${num}: saiu fora de 1080x1350.`); continue; }
-  const saida = join(pasta, `lamina-${String(num).padStart(2, '0')}.png`);
+  const saida = join(pasta, `${rascunho ? 'rascunho-' : ''}lamina-${String(num).padStart(2, '0')}.png`);
   if (!await gravar(saida, png)) { console.error(`lâmina ${num}: o computador não deixou gravar ${saida}. Feche a imagem se ela estiver aberta e rode de novo.`); continue; }
-  if (!cabe) { console.error(`lâmina ${num}: texto demais, não coube nem encolhendo. Encurte e rode de novo.`); continue; }
   ok++; console.log('ok', saida);
+  if (faltam.length) pendentes.push(`lâmina ${num}: ${faltam.join(', ')}`);
+  for (const p of avisos) console.log(`  aviso, lâmina ${num}: ${p}`);
 }
-console.log(`${ok} de ${laminas.length} lâminas prontas em ${pasta}`);
-await sair(ok === laminas.length ? 0 : 1);
+if (pendentes.length) {
+  console.log(`${ok} de ${laminas.length} lâminas exportadas em ${pasta}, mas AINDA FALTAM IMAGENS (todas saíram como rascunho-lamina-NN.png; não está pronto para postar):\n  - ` + pendentes.join('\n  - '));
+  await sair(2);
+}
+if (ok === laminas.length) { console.log(`${laminas.length} de ${laminas.length} lâminas prontas em ${pasta}`); await sair(0); }
+console.error(`NÃO ESTÁ PRONTO: ${laminas.length - ok} de ${laminas.length} lâminas ficaram de fora. Corrija o que está listado acima e rode de novo.`);
+await sair(1);
